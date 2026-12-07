@@ -1,7 +1,13 @@
 """API do PickReport (camada de aplicação / regras de negócio)."""
+import logging
+import os
+import time
 from collections import Counter
-from datetime import datetime, timezone
-from fastapi import FastAPI, Depends, HTTPException
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -15,11 +21,31 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 Base.metadata.create_all(bind=engine)
 
 
+log = logging.getLogger("pickreport")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+INICIO = time.time()
+METRICAS = {"requisicoes": 0, "erros_5xx": 0}
+
+if os.getenv("SEED_DEMO") == "1":  # cria usuários e locais fictícios no primeiro deploy
+    from .seed import popular
+    popular()
+
+
 @app.middleware("http")
-async def cabecalhos_seguranca(request, call_next):
+async def cabecalhos_seguranca(request: Request, call_next):
+    t0 = time.perf_counter()
     resp = await call_next(request)
-    resp.headers["Content-Security-Policy"] = "default-src 'self'"
+    ms = (time.perf_counter() - t0) * 1000
+    METRICAS["requisicoes"] += 1
+    if resp.status_code >= 500:
+        METRICAS["erros_5xx"] += 1
+    # log de cada requisição (monitoramento): método, rota, status e tempo — sem dados pessoais
+    log.info("%s %s %s %.0fms", request.method, request.url.path, resp.status_code, ms)
+    resp.headers["Content-Security-Policy"] = (
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "font-src 'self'; connect-src 'self'; frame-ancestors 'none'")
     resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Referrer-Policy"] = "no-referrer"
     return resp
 
 
@@ -77,7 +103,8 @@ def resolver(id_: int, db: Session = Depends(get_db), u: Usuario = Depends(exige
 
 @app.get("/relatorios/semanal", response_model=RelatorioOut)
 def relatorio(db: Session = Depends(get_db), u: Usuario = Depends(exige_perfil("supervisor", "gerente"))):
-    ocs = list(db.scalars(select(Ocorrencia)))
+    desde = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=7)
+    ocs = [o for o in db.scalars(select(Ocorrencia)) if o.criada_em.replace(tzinfo=None) >= desde]
     tempos = [o.tempo_registro_seg for o in ocs if o.tempo_registro_seg is not None]
     resol = [(o.resolvida_em.replace(tzinfo=None) - o.criada_em.replace(tzinfo=None)).total_seconds() / 60
              for o in ocs if o.resolvida_em]
@@ -89,3 +116,21 @@ def relatorio(db: Session = Depends(get_db), u: Usuario = Depends(exige_perfil("
         por_local=[{"codigo": c, "total": n} for c, n in por_local],  # sem nomes de pickers
         por_tipo=dict(Counter(o.tipo for o in ocs)),
     )
+
+
+@app.get("/status")
+def status():
+    """Monitoramento pós-lançamento: tempo no ar, total de requisições e erros 5xx."""
+    return {"status": "ok", "versao": app.version, "no_ar_min": round((time.time() - INICIO) / 60, 1), **METRICAS}
+
+
+# Em produção a própria API entrega o app Angular (um só endereço, sem CORS).
+FRONT = Path(os.getenv("FRONTEND_DIR", Path(__file__).resolve().parents[2] / "frontend" / "dist" / "frontend" / "browser"))
+if FRONT.is_dir():
+
+    @app.get("/{caminho:path}", include_in_schema=False)
+    def spa(caminho: str):
+        arq = (FRONT / caminho).resolve()
+        if caminho and arq.is_file() and FRONT in arq.parents:
+            return FileResponse(arq)
+        return FileResponse(FRONT / "index.html")

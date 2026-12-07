@@ -6,7 +6,8 @@ export interface Ocorrencia { id_ocorrencia: number; codigo_local: string; tipo:
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private http = inject(HttpClient);
-  base = (window as any).PICKREPORT_API || 'http://localhost:8000';
+  // em desenvolvimento (ng serve) usa a API local; publicado, usa o mesmo endereço do site
+  base = (window as any).PICKREPORT_API ?? (location.hostname === 'localhost' && location.port !== '8000' ? 'http://localhost:8000' : '');
   token = '';
 
   private h() { return { headers: new HttpHeaders({ Authorization: `Bearer ${this.token}` }) }; }
