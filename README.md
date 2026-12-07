@@ -29,3 +29,14 @@ cd backend && pytest -v
 Cobrem: login e perfis, senha só como hash bcrypt, registro de ocorrência, local inexistente, tipo inválido,
 tentativa de SQL injection, tentativa de XSS, acesso sem token, controle de acesso por perfil, lista ordenada,
 resolução e relatório sem nomes de pickers.
+
+## Publicação (deploy) e monitoramento
+
+- **Onde:** Render (plano gratuito), usando o `render.yaml` (Blueprint) deste repositório: cria o PostgreSQL e um serviço Docker que roda a API FastAPI e entrega o app Angular no mesmo endereço.
+- **Como publicar:** no Render, *New → Blueprint* → escolher este repositório → *Apply*. A cada push na `main` o Render publica de novo (auto-deploy).
+- **Variáveis:** `DATABASE_URL` (vem do banco), `JWT_SECRET` (gerado pelo Render), `SEED_DEMO=1` (cria usuários de demonstração: P001, S001, G001).
+- **Monitoramento:**
+  - `GET /health` — usado pelo Render como *health check* (reinicia se cair);
+  - `GET /status` — tempo no ar, total de requisições e erros 5xx;
+  - logs de cada requisição (método, rota, status, tempo em ms, sem dados pessoais) no painel *Logs* do Render;
+  - workflow `Monitor` (GitHub Actions) que testa o site a cada 30 min e avisa por e-mail se cair.

@@ -75,3 +75,10 @@ def test_relatorio_sem_nomes_de_pickers(client):
     rel = client.get("/relatorios/semanal", headers=hg).json()
     assert rel["total"] == 1 and rel["tempo_medio_registro_seg"] == 12
     assert "Picker Teste" not in str(rel)
+
+
+def test_status_de_monitoramento(client):
+    r = client.get("/status")
+    assert r.status_code == 200
+    dados = r.json()
+    assert dados["status"] == "ok" and dados["requisicoes"] >= 0 and "erros_5xx" in dados

@@ -1,0 +1,23 @@
+# Monitoramento pós-lançamento: a cada 30 min confere se o PickReport publicado está no ar.
+# Se /health não responder 200, o job falha e o GitHub avisa por e-mail.
+name: Monitor
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    env:
+      URL: ${{ vars.APP_URL || 'https://pickreport.onrender.com' }}
+    steps:
+      - name: Health check (com 3 tentativas, o plano gratuito "dorme")
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 "$URL/health" || true)
+            echo "tentativa $i: HTTP $code"
+            [ "$code" = "200" ] && break
+            sleep 20
+          done
+          [ "$code" = "200" ] || { echo "::error::PickReport fora do ar ($URL)"; exit 1; }
+          curl -s "$URL/status"; echo
