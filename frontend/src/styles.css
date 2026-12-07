@@ -1,1 +1,8 @@
-/* You can add global styles to this file, and also import other style files */
+/* Fonte Atkinson Hyperlegible: feita para leitura fácil (letras como I, l e 1 bem diferentes).
+   Mudança pedida pelo Giovani na 2ª rodada de validação. Arquivos da fonte ficam no próprio app (funciona offline). */
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+
+html { font-size: 112.5%; } /* base de 18px; respeita o zoom do celular */
+body { margin: 0; font-family: 'Atkinson Hyperlegible', Arial, sans-serif; line-height: 1.4; }
+button, input, textarea { font-family: inherit; }
