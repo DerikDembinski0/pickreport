@@ -62,13 +62,13 @@ type Tela = 'login' | 'registro' | 'lista';
     }
   }`,
   styles: [`
-    :host{display:block;max-width:480px;margin:0 auto;font-family:Arial,sans-serif;color:#1b1f24}
+    :host{display:block;max-width:480px;margin:0 auto;font-family:'Atkinson Hyperlegible',Arial,sans-serif;color:#1b1f24}
     .top{background:#0b3d6e;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-    .logo{font-weight:800;font-size:20px}.logo span{color:#ffb547}.meta{font-size:13px}
+    .logo{font-weight:800;font-size:20px}.logo span{color:#ffb547}.meta{font-size:15px}
     .link{background:none;border:1px solid #fff;color:#fff;border-radius:8px;padding:4px 8px;margin-left:6px}
     .c{padding:16px;display:flex;flex-direction:column;gap:8px}
     h1{font-size:22px;margin:0 0 6px}
-    label,.lbl{font-weight:700;font-size:14px;margin:6px 0 0}
+    label,.lbl{font-weight:700;font-size:16px;margin:6px 0 0}
     input{font-size:18px;padding:12px;border:2px solid #9aa5b1;border-radius:10px}
     .tipos{display:flex;flex-direction:column;gap:8px}
     .t{min-height:56px;font-size:19px;font-weight:800;text-align:left;border-radius:12px;background:#fff;border:3px solid;padding:10px}
@@ -78,10 +78,10 @@ type Tela = 'login' | 'registro' | 'lista';
     .go:disabled{background:#8fa59a}
     .ok{background:#e3f6e8;border:2px solid #0a7d32;border-radius:10px;padding:10px;font-weight:700}
     .erro{background:#fde8ea;border:2px solid #c0172b;border-radius:10px;padding:10px;font-weight:700}
-    .nota{font-size:12px;color:#5a6570;margin:0}
+    .nota{font-size:14px;color:#5a6570;margin:0}
     .card{background:#fff;border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;border-left:8px solid #999;box-shadow:0 1px 3px #0002}
     .card.fal{border-left-color:#c25e00}.card.dan{border-left-color:#c0172b}.card.lug{border-left-color:#1c5fb8}
-    .tx{flex:1;font-size:14px}.loc{font-size:18px;font-weight:800}
+    .tx{flex:1;font-size:16px}.loc{font-size:18px;font-weight:800}
     .ok-btn{min-height:48px;background:#0a7d32;color:#fff;border:0;border-radius:10px;font-weight:800;padding:0 12px}
   `]
 })
